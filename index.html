@@ -101,6 +101,18 @@ section.b{padding-block:clamp(48px,6vw,76px) 0}
 .add:hover{background:var(--panel)}
 .add[aria-pressed=true]{background:var(--on);border-color:var(--cyan)}
 .d{padding:4px 0 28px;display:grid;gap:20px}
+/* an open program is one framed block: a navy title bar that stays in view, its details, and a closing edge */
+.p.on{display:grid;grid-template-columns:minmax(0,1fr) 334px 96px;column-gap:24px;margin-block:28px;border:2px solid var(--navy);border-bottom-width:8px;background:var(--bg)}
+.p.on .pr,.p.on .pn{display:contents;cursor:pointer}
+.p.on h4{position:sticky;top:68px;z-index:2;grid-column:1/-1;background:var(--navy);padding:13px 22px}
+.p.on h4 button{display:flex;justify-content:space-between;gap:16px;width:100%;color:#fff}
+.p.on h4 button:focus-visible{outline:0}
+.p.on h4 i{color:#fff;width:auto;margin:0;flex:none}
+.p.on .pn p,.p.on [data-slot]{grid-column:1;padding-left:22px}
+.p.on .pn p{margin-top:16px}
+.p.on .fk{grid-area:2/2/4/3;padding-top:16px}
+.p.on .add{grid-area:2/3/4/4;align-self:center;margin-top:16px;width:calc(100% - 22px)}
+.p.on .d{grid-column:1/-1;padding:18px 22px 24px}
 .k{display:flex;flex-wrap:wrap;gap:12px 36px;padding-block:14px;border-block:1px solid var(--soft)}
 .k b{display:block;font:700 24px/1.1 var(--slab);color:var(--head)}.k span{font-size:14px;color:var(--mut)}
 .c2{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px}
@@ -209,6 +221,7 @@ ol.rv{margin:0;padding-left:1.5em;display:grid;gap:12px}ol.rv::marker,ol.rv li::
  .why,.end .w{grid-template-columns:minmax(0,1fr)}
  .stats ul{grid-template-columns:repeat(3,1fr)}
  .pr{grid-template-columns:minmax(0,1fr) 258px 88px;gap:6px 16px}.fk{grid-template-columns:130px 112px;gap:16px}
+ .p.on{grid-template-columns:minmax(0,1fr) 258px 88px;column-gap:16px}
  .menu{display:block}
  .vg{grid-template-columns:minmax(0,1fr)}.vl{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
  .top nav{display:none;position:absolute;inset:100% 0 auto;background:#fff;border-bottom:1px solid #cdd6e4;flex-direction:column;align-items:stretch;gap:0;padding:4px clamp(16px,2.4vw,24px) 14px}
@@ -223,6 +236,10 @@ ol.rv{margin:0;padding-left:1.5em;display:grid;gap:12px}ol.rv::marker,ol.rv li::
  .pn{grid-column:1/3}.fk{grid-template-columns:minmax(0,1fr);gap:4px;grid-column:1}.pk{text-align:left}.fg:empty{display:none}
  .fg,.pk{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
  .pr .add{grid-column:2;width:96px;align-self:center}
+ .p.on{grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+ .p.on h4{padding:12px 14px}.p.on .pn p,.p.on [data-slot]{grid-column:1/-1;padding-inline:14px}.p.on .pn p{margin-top:14px}
+ .p.on .fk{grid-area:auto/1;padding:10px 0 0 14px}.p.on .add{grid-area:auto/2;width:96px;margin:10px 14px 0 0}
+ .p.on .d{padding:16px 14px 20px}
  .vl{grid-template-columns:minmax(0,1fr)}dialog.vid{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0}.player{margin-inline:-16px}.player.emb{height:min(64vh,440px)}
  .proof{padding:18px 16px}.two{grid-template-columns:minmax(0,1fr)}.pf{grid-template-columns:64px minmax(0,1fr);gap:16px}.vband .btn{width:100%}.poster{padding-right:26%}
  table,tbody,tr,th,td{display:block}thead{display:none}
@@ -235,7 +252,7 @@ ol.rv{margin:0;padding-left:1.5em;display:grid;gap:12px}ol.rv::marker,ol.rv li::
  .dh,.db{padding-inline:16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.vband,.watch,.strip,.top nav,.top .btn,.menu,.dock,.goals,.pick,.find,.add,.calf .row,dialog{display:none!important}.p[hidden],[data-g][hidden]{display:block!important}.top{position:static}}
+@media print{.vband,.watch,.strip,.top nav,.top .btn,.menu,.dock,.goals,.pick,.find,.add,.calf .row,dialog{display:none!important}.p[hidden],[data-g][hidden]{display:block!important}.top{position:static}.p.on{break-inside:avoid}.p.on[hidden]{display:grid!important}.p.on h4{position:static;background:none;border-bottom:2px solid var(--navy);break-after:avoid}.p.on h4 button{color:var(--head)}.p.on h4 i{display:none}}
 </style>
 </head>
 <body>
@@ -599,7 +616,7 @@ function drawPrices() {
 }
 function toggle(id, on) {
   const b = document.querySelector(`[data-open="${id}"]`), d = $("d-" + id), v = on === undefined ? d.hidden : on;
-  d.hidden = !v; b.setAttribute("aria-expanded", v); b.querySelector("i").textContent = v ? "\u2212" : "+";
+  d.hidden = !v; b.setAttribute("aria-expanded", v); b.querySelector("i").textContent = v ? "\u2212" : "+"; $("p-" + id).classList.toggle("on", v);
 }
 
 /* calendar */
@@ -718,7 +735,11 @@ function route() {
 document.addEventListener("click", e => {
   const c = s => e.target.closest(s); let t;
   if (t = c("[data-k]")) { const k = t.dataset.k, i = S.list.indexOf(k); i < 0 ? S.list.push(k) : S.list.splice(i, 1); drawShort(); say(info(k).n + (i < 0 ? " added to shortlist" : " removed from shortlist")); }
-  else if (t = c("[data-open]")) { toggle(t.dataset.open); if (t.getAttribute("aria-expanded") === "true") setHash(t.dataset.open); }
+  else if (t = c("[data-open]") || (c("a,button") ? null : c(".p.on .pr")?.querySelector("[data-open]"))) {
+    const id = t.dataset.open, box = $("p-" + id), above = box.getBoundingClientRect().top < 0;
+    toggle(id); if (t.getAttribute("aria-expanded") === "true") setHash(id);
+    else if (above) box.scrollIntoView({ behavior: "instant" }); // closed from the title bar partway down: go back to its row
+  }
   else if (t = c("[data-watch]")) { setHash("watch-" + t.dataset.watch); watch(t.dataset.watch); }
   else if (t = c("[data-pick]")) { setHash("watch-" + t.dataset.pick); watch(t.dataset.pick); }
   else if (c("[data-play]")) play();

@@ -616,6 +616,7 @@ function drawPrices() {
 }
 function toggle(id, on) {
   const b = document.querySelector(`[data-open="${id}"]`), d = $("d-" + id), v = on === undefined ? d.hidden : on;
+  if (v) document.querySelectorAll(".p.on").forEach(o => { if (o.dataset.id !== id) toggle(o.dataset.id, false); }); // one open at a time
   d.hidden = !v; b.setAttribute("aria-expanded", v); b.querySelector("i").textContent = v ? "\u2212" : "+"; $("p-" + id).classList.toggle("on", v);
 }
 
@@ -736,9 +737,10 @@ document.addEventListener("click", e => {
   const c = s => e.target.closest(s); let t;
   if (t = c("[data-k]")) { const k = t.dataset.k, i = S.list.indexOf(k); i < 0 ? S.list.push(k) : S.list.splice(i, 1); drawShort(); say(info(k).n + (i < 0 ? " added to shortlist" : " removed from shortlist")); }
   else if (t = c("[data-open]") || (c("a,button") ? null : c(".p.on .pr")?.querySelector("[data-open]"))) {
-    const id = t.dataset.open, box = $("p-" + id), above = box.getBoundingClientRect().top < 0;
-    toggle(id); if (t.getAttribute("aria-expanded") === "true") setHash(id);
-    else if (above) box.scrollIntoView({ behavior: "instant" }); // closed from the title bar partway down: go back to its row
+    const id = t.dataset.open, box = $("p-" + id), was = box.getBoundingClientRect().top;
+    toggle(id);
+    if (t.getAttribute("aria-expanded") === "true") { setHash(id); scrollBy({ top: box.getBoundingClientRect().top - was, behavior: "instant" }); } // closing one above shortens the page: keep this one where it was clicked
+    else if (was < 0) box.scrollIntoView({ behavior: "instant" }); // closed from the title bar partway down: go back to its row
   }
   else if (t = c("[data-watch]")) { setHash("watch-" + t.dataset.watch); watch(t.dataset.watch); }
   else if (t = c("[data-pick]")) { setHash("watch-" + t.dataset.pick); watch(t.dataset.pick); }
